@@ -15,11 +15,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: setup-python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-          cache: pip
+      # 自托管机器已预装 Python，跳过 setup-python 以避开 Windows 执行策略限制
+      # - name: setup-python
+      #   uses: actions/setup-python@v5
+      #   with:
+      #     python-version: '3.13'
+      #     cache: pip
 
       # 让“今日已签到”状态在运行之间保留
       - name: restore-checkin-state
