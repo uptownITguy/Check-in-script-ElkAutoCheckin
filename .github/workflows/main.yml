@@ -1,36 +1,42 @@
-name: 'elkAutoCheckin'
+name: 'skyvpnAutoCheckin'
 
 on:
   schedule:
     - cron: '0 */2 * * *'
+  workflow_dispatch:
   push:
-#   pull_request:
   watch:
     types: [ started ]
-#   schedule:
-#     - cron: '*/5 * * * *'
 
 jobs:
-  elkAutoCheckin:
+  skyvpnAutoCheckin:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
       - name: setup-python
-        uses: actions/setup-python@master
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.13.1
+          python-version: '3.13'
+          cache: pip
+
+      # 让“今日已签到”状态在运行之间保留
+      - name: restore-checkin-state
+        uses: actions/cache@v4
+        with:
+          path: .state
+          key: checkin-state-${{ github.ref }}-${{ github.run_id }}
+          restore-keys: |
+            checkin-state-${{ github.ref }}-
 
       - name: install-requirement
-        run: |
-          pip3 install urllib3
-          pip3 install datetime
-          pip3 install demjson3
+        run: python -m pip install -r requirements.txt
+
       - name: checkin
         env:
           USERNAME: ${{ secrets.USERNAME }}
           PASSWORD: ${{ secrets.PASSWORD }}
-          DOMAIN: ${{ secrets.DOMAIN }}
-        run: |
-          python3 main.py
+          DOMAIN: ${{ secrets.DOMAIN || 'https://skyvpnx.com' }}
+          LOG_LEVEL: INFO
+        run: python main.py
